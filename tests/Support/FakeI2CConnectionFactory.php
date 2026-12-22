@@ -1,10 +1,10 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad\Tests\Support;
+namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Tests\Support;
 
 use GeneralPurposeIO\I2C\I2CConnectionFactory;
 
-final class FakeI2CConnectionFactory extends I2CConnectionFactory
+class FakeI2CConnectionFactory extends I2CConnectionFactory
 {
     protected function device(): string|int
     {

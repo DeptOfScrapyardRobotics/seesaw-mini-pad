@@ -1,6 +1,6 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad\Tests\Support;
+namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Tests\Support;
 
 use GeneralPurposeIO\Digital\DigitalIOConnectionFactory;
 

@@ -1,4 +1,11 @@
-# dept-of-scrapyard-robotics/seesaw-mini-gamepad Update Log
+# dept-of-scrapyard-robotics/seesaw-mini-pad Update Log
+
+## 2026-12-21
+* **Creation**: [topside input](/topside-input.md), the `seesaw-mini-pad` driver of Topside's Input.
+* **Update**: `speed` config key, 20 kHz, for an FT232H bus. [wiring config](/wiring-config.md), [hardware smoke](/runbooks/hardware-smoke.md).
+* **Update**: 0.12.0. Renamed from `seesaw-mini-gamepad`; the seesaw transport, opcodes, hardware IDs, reset and `begin()` moved to `dept-of-scrapyard-robotics/seesaw`, which this package requires. Every register conversation is a checked transaction there. [overview](/overview.md), [polling](/polling.md), [wiring config](/wiring-config.md), [testing](/runbooks/testing.md), [hardware smoke](/runbooks/hardware-smoke.md).
+* **Update**: `poll()` answers `SeesawMiniPadEvent`s (pressed, released, held once a press); `attach()` / `detach()` replace `every()` / `stop()`, mail every event, and let a wired IRQ wake the loop. Factory defaults are concrete values, not nulls. IRQ is opened with a pull-up.
+* **Removal**: `seesaw-protocol.md`, now the seesaw package's `protocol.md`; `settings.md`, folded into [wiring config](/wiring-config.md).
 
 ## 2026-10-04
 * **Update**: 0.10 port. [overview](/overview.md): 0.10 split requires, `conjure()` through the new `i2c()` factory, catalog slug; Surface HumanInput gone in 0.10, chip enums only; reset write refused by the restarting firmware is ignored.

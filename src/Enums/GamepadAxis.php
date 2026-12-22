@@ -1,6 +1,6 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad\Enums;
+namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Enums;
 
 /** A joystick axis, backed by its seesaw ADC pin. */
 enum GamepadAxis: int

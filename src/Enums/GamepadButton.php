@@ -1,6 +1,8 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad\Enums;
+namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Enums;
+
+use DeptOfScrapyardRobotics\Seesaw\Breakouts\SeesawPins;
 
 /** A face or menu button, backed by its seesaw GPIO pin. Pressed reads low. */
 enum GamepadButton: int
@@ -12,13 +14,15 @@ enum GamepadButton: int
     case X = 6;
     case START = 16;
 
-    public function mask(): int
+    /** Every button's pin: 0, 1, 2, 5, 6 and 16. */
+    public static function pins(): SeesawPins
     {
-        return 1 << $this->value;
+        return SeesawPins::of(...array_map(fn (self $button): int => $button->value, self::cases()));
     }
 
-    public static function allMask(): int
+    /** Its name in an event's name: a, b, x, y, select, start. */
+    public function property(): string
     {
-        return array_reduce(self::cases(), static fn (int $mask, self $button): int => $mask | $button->mask(), 0);
+        return strtolower($this->name);
     }
 }

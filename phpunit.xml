@@ -4,7 +4,7 @@
          bootstrap="vendor/autoload.php"
          colors="true">
     <testsuites>
-        <testsuite name="seesaw-mini-gamepad">
+        <testsuite name="seesaw-mini-pad">
             <directory suffix="Test.php">./tests</directory>
         </testsuite>
     </testsuites>

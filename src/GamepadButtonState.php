@@ -1,34 +1,52 @@
 <?php
 
-namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad;
+namespace DeptOfScrapyardRobotics\Actuators\SeesawMiniPad;
 
-use DeptOfScrapyardRobotics\Actuators\SeesawMiniGamepad\Enums\GamepadButton;
+use DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Enums\GamepadButton;
+use DeptOfScrapyardRobotics\Actuators\SeesawMiniPad\Enums\GamepadEdge;
 
-/** One button's state as of the last poll. */
+/** One button's state as of the last poll. Times are hrtime(true) nanoseconds: an int, or a float on 32-bit PHP. */
 final class GamepadButtonState
 {
-    protected bool $down = false;
+    private bool $down = false;
 
-    protected bool $pressed = false;
+    private bool $pressed = false;
 
-    protected bool $released = false;
+    private bool $released = false;
 
-    protected ?int $down_since_ns = null;
+    private bool $held = false;
+
+    private int|float|null $down_since_ns = null;
+
+    private int $released_after_ms = 0;
 
     public function __construct(public readonly GamepadButton $button) {}
 
-    /** Record this poll's level. pressed / released hold for exactly the poll that saw the change. */
-    public function update(bool $down, int $at_ns): void
+    /**
+     * Records this poll's level. pressed and released hold for exactly the poll that saw the change; held comes once
+     * a press, on the first poll that finds the button down for $hold_ms.
+     *
+     * @return list<GamepadEdge> what this poll saw, in the order it happened
+     */
+    public function update(bool $down, int|float $at_ns, int $hold_ms): array
     {
         $this->pressed = $down && ! $this->down;
         $this->released = ! $down && $this->down;
         $this->down = $down;
+        $edges = [];
 
         if ($this->pressed) {
-            $this->down_since_ns = $at_ns;
+            [$this->down_since_ns, $this->held, $edges[]] = [$at_ns, false, GamepadEdge::PRESSED];
         } elseif ($this->released) {
-            $this->down_since_ns = null;
+            $this->released_after_ms = $this->heldMs($at_ns);
+            [$this->down_since_ns, $this->held, $edges[]] = [null, false, GamepadEdge::RELEASED];
         }
+
+        if ($down && ! $this->held && $this->heldMs($at_ns) >= $hold_ms) {
+            [$this->held, $edges[]] = [true, GamepadEdge::HELD];
+        }
+
+        return $edges;
     }
 
     public function isDown(): bool
@@ -52,18 +70,19 @@ final class GamepadButtonState
     }
 
     /** How long the button has been down, 0 when up. */
-    public function heldMs(?int $now_ns = null): int
+    public function heldMs(int|float|null $now_ns = null): int
     {
-        return is_null($this->down_since_ns)
-            ? 0
-            : intdiv(($now_ns ?? hrtime(true)) - $this->down_since_ns, 1_000_000);
+        return is_null($this->down_since_ns) ? 0 : (int) floor((($now_ns ?? hrtime(true)) - $this->down_since_ns) / 1_000_000);
+    }
+
+    /** How long $edge's button had been down at $at_ns: 0 for a press, the whole press for a release. */
+    public function edgeHeldMs(GamepadEdge $edge, int|float $at_ns): int
+    {
+        return $edge === GamepadEdge::RELEASED ? $this->released_after_ms : $this->heldMs($at_ns);
     }
 
     public function reset(): void
     {
-        $this->down = false;
-        $this->pressed = false;
-        $this->released = false;
-        $this->down_since_ns = null;
+        [$this->down, $this->pressed, $this->released, $this->held, $this->down_since_ns, $this->released_after_ms] = [false, false, false, false, null, 0];
     }
 }
